@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A multilingual text-to-voice app supporting 10 major world languages to help people communicate across language barriers." />
+  <title>VoiceBridge – Multilingual Text to Speech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">🌐</div>
+        <div class="logo-text">
+          <h1>VoiceBridge</h1>
+          <p>Multilingual Text to Speech</p>
+        </div>
+      </div>
+      <div class="header-badge">10 Languages</div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- Language Selector -->
+      <section class="language-section" aria-label="Language Selection">
+        <h2 class="section-label">Select Language</h2>
+        <div class="language-grid" id="languageGrid" role="radiogroup" aria-label="Choose a language">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Text Input Area -->
+      <section class="text-section" aria-label="Text Input">
+        <div class="textarea-wrapper">
+          <div class="textarea-toolbar">
+            <label for="textInput" class="textarea-label">🇺🇸 Enter text in English</label>
+            <div class="toolbar-actions">
+              <button id="clearBtn" class="tool-btn" title="Clear text" aria-label="Clear text">✕</button>
+              <button id="copyBtn" class="tool-btn" title="Copy text" aria-label="Copy text">⎘</button>
+              <button id="pasteBtn" class="tool-btn" title="Paste from clipboard" aria-label="Paste from clipboard">⊕</button>
+            </div>
+          </div>
+          <textarea
+            id="textInput"
+            placeholder="Type in English… it will be translated &amp; spoken in your chosen language."
+            rows="5"
+            aria-label="English text to translate and speak"
+            maxlength="5000"
+          ></textarea>
+          <div class="textarea-footer">
+            <span id="charCount" class="char-count">0 / 5000 characters</span>
+            <span id="wordCount" class="word-count">0 words</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Translation Output -->
+      <section class="translation-section" id="translationSection" aria-label="Translation Output" style="display:none">
+        <div class="translation-box">
+          <div class="translation-header">
+            <span class="translation-label" id="translationLabel">🌐 Translation</span>
+            <button id="copyTranslationBtn" class="tool-btn" title="Copy translation" aria-label="Copy translated text">⎘</button>
+          </div>
+          <div class="translation-text" id="translationText" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Sample Phrases -->
+      <section class="phrases-section" aria-label="Quick Sample Phrases">
+        <h2 class="section-label">Quick Phrases</h2>
+        <div class="phrases-grid" id="phrasesGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Voice Controls -->
+      <section class="controls-section" aria-label="Voice Controls">
+        <h2 class="section-label">Voice Controls</h2>
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="voiceSelect" class="control-label">🎙️ Voice</label>
+            <select id="voiceSelect" aria-label="Select voice"></select>
+          </div>
+          <div class="control-group">
+            <label for="rateSlider" class="control-label">⚡ Speed <span id="rateVal">1.0x</span></label>
+            <input type="range" id="rateSlider" min="0.5" max="2" step="0.1" value="1" aria-label="Speech rate" />
+            <div class="slider-labels"><span>0.5x</span><span>2.0x</span></div>
+          </div>
+          <div class="control-group">
+            <label for="pitchSlider" class="control-label">🎵 Pitch <span id="pitchVal">1.0</span></label>
+            <input type="range" id="pitchSlider" min="0" max="2" step="0.1" value="1" aria-label="Speech pitch" />
+            <div class="slider-labels"><span>Low</span><span>High</span></div>
+          </div>
+          <div class="control-group">
+            <label for="volumeSlider" class="control-label">🔊 Volume <span id="volumeVal">100%</span></label>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" aria-label="Speech volume" />
+            <div class="slider-labels"><span>0%</span><span>100%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-section" aria-label="Playback Controls">
+        <button id="speakBtn" class="btn btn-primary" aria-label="Speak text">
+          <span class="btn-icon">▶</span>
+          <span class="btn-text">Speak</span>
+        </button>
+        <button id="pauseBtn" class="btn btn-secondary" disabled aria-label="Pause speech">
+          <span class="btn-icon">⏸</span>
+          <span class="btn-text">Pause</span>
+        </button>
+        <button id="resumeBtn" class="btn btn-secondary" disabled aria-label="Resume speech">
+          <span class="btn-icon">▶▶</span>
+          <span class="btn-text">Resume</span>
+        </button>
+        <button id="stopBtn" class="btn btn-danger" disabled aria-label="Stop speech">
+          <span class="btn-icon">■</span>
+          <span class="btn-text">Stop</span>
+        </button>
+      </section>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="statusBar" role="status" aria-live="polite">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Ready – Type English text, select a language, and click Speak.</span>
+      </div>
+
+      <!-- Audio Visualizer -->
+      <div class="visualizer" id="visualizer" aria-hidden="true">
+        <div class="vis-bar" id="visBar1"></div>
+        <div class="vis-bar" id="visBar2"></div>
+        <div class="vis-bar" id="visBar3"></div>
+        <div class="vis-bar" id="visBar4"></div>
+        <div class="vis-bar" id="visBar5"></div>
+        <div class="vis-bar" id="visBar6"></div>
+        <div class="vis-bar" id="visBar7"></div>
+        <div class="vis-bar" id="visBar8"></div>
+        <div class="vis-bar" id="visBar9"></div>
+        <div class="vis-bar" id="visBar10"></div>
+        <div class="vis-bar" id="visBar11"></div>
+        <div class="vis-bar" id="visBar12"></div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Powered by the Web Speech API · Works best in Chrome & Edge · <span id="langCount">10</span> languages supported</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
